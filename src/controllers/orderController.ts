@@ -19,6 +19,7 @@ import { normalizeSerialNumber, findSerialConflict } from "../utils/serialNumber
 import { isValidCancellationReason, isCustomerCancellable, CUSTOMER_CANCELLABLE_STATUSES } from "../utils/cancellation";
 import { logAdminAction } from "../models/AuditLog";
 import Cart from "../models/Cart";
+import { codAdvanceFor } from "../utils/codAdvance";
 import { pickOrdersToRemind, customerKeyOf, amountDue, greetingName, REMIND_WITHIN_MS } from "../utils/paymentReminder";
 import { summarizePaymentAttempts, methodLabel, RazorpayPaymentLike } from "../utils/paymentAttempts";
 // Sales Ambassador Network: referral capture + commission sync. Both are
@@ -290,15 +291,12 @@ export const createOrder = async (req: Request, res: Response) => {
 
     // ---- COD advance ----
     // COD still runs through Razorpay for a small upfront amount — full cash
-    // on delivery invites no-shows/fake orders, ₹500 up front weeds those
-    // out while leaving the rest genuinely COD. If the order is cheaper than
-    // the advance itself (heavy coupon, low-value item) there's nothing
+    // on delivery invites no-shows/fake orders, ₹500 per unit up front weeds
+    // those out while leaving the rest genuinely COD. If the order is cheaper
+    // than the advance itself (heavy coupon, low-value item) there's nothing
     // meaningful left for COD, so it's just charged in full instead.
-    // ponytail: flat ₹500, not configurable — make it an env var if it ever
-    // needs to vary by order value/category.
-    const COD_ADVANCE_AMOUNT = 500;
     const isCOD = paymentMethod === "COD";
-    const amountToCharge = isCOD ? (total > COD_ADVANCE_AMOUNT ? COD_ADVANCE_AMOUNT : total) : total;
+    const amountToCharge = isCOD ? codAdvanceFor(items, total) : total;
     // advanceAmount always equals what's actually being charged right now —
     // in the small-order edge case above that's the full total, so the
     // courier-facing "cash still owed" (total - advanceAmount, see

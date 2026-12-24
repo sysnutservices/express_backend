@@ -26,7 +26,7 @@ export function customerKeyOf(order: { userId?: unknown; shippingAddress?: { pho
   return digits ? `phone:${digits}` : "";
 }
 
-// What the customer still has to pay through Razorpay: the ₹500 advance on
+// What the customer still has to pay through Razorpay: the advance on
 // a COD order, the full total otherwise (same split createOrder charges).
 export function amountDue(order: { paymentMethod?: string; advanceAmount?: number; total: number }): number {
   return order.paymentMethod === "COD" && order.advanceAmount ? order.advanceAmount : order.total;

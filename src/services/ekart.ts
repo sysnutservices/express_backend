@@ -135,7 +135,7 @@ export interface CreateShipmentInput {
   paymentMethod: string;
   // Amount the courier should collect in cash on delivery — 0 for a fully
   // prepaid order, (total - advance) for COD. Not derived from paymentStatus:
-  // a COD order's ₹500 advance also lands paymentStatus "Paid", so that
+  // a COD order's advance also lands paymentStatus "Paid", so that
   // alone can't tell prepaid and COD apart any more.
   codAmount: number;
   items: Array<{ title: string; quantity: number; finalPrice: number }>;
